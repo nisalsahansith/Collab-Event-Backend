@@ -61,6 +61,7 @@ export const login = async (req: Request, res: Response) => {
       data: {
         email: existingUser.email,
         roles: existingUser.roles,
+        id:existingUser._id,
         accessToken,
         refreshToken
       }

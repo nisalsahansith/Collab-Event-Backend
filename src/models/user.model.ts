@@ -11,6 +11,7 @@ export interface IUSER extends Document {
   name?: string
   email: string
   password: string
+  imageURL?: string
   roles: Role[]
 }
 
@@ -18,6 +19,7 @@ const userSchema = new Schema<IUSER>({
   email: { type: String, unique: true, lowercase: true, required: true },
   name: { type: String, required: true },
   password: { type: String, required: true },
+  imageURL: String,
   roles: { type: [String], enum: Object.values(Role), default: [Role.USER] },
 })
 

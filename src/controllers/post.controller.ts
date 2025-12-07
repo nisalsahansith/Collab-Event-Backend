@@ -6,6 +6,13 @@ import { Post } from "../models/post.model"
 export const createPost = async (req: AUthRequest, res: Response) => {
   try {
     const { description, tags } = req.body
+    let formattedTags = [];
+
+    if (Array.isArray(tags)) {
+      formattedTags = tags;
+    } else if (typeof tags === "string") {
+      formattedTags = tags.split(",").map((t) => t.trim());
+    }
     let imageURL = ""
 
     if (req.file) {
@@ -26,7 +33,7 @@ export const createPost = async (req: AUthRequest, res: Response) => {
     
     const newPost = new Post({
       description,
-      tags: tags.split(","),
+      tags: formattedTags,
       imageURL,
       owner: req.user.sub 
     })
