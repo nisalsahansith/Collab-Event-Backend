@@ -3,7 +3,7 @@ import { authenticate } from "../middleware/auth"
 import { requireRole } from "../middleware/role"
 import { Role } from "../models/user.model"
 import { upload } from "../middleware/upload"
-import { createPost, getAllPost, getMyPost } from "../controllers/post.controller"
+import { createPost, deletePost, getAllPost, getMyPost, getPostsByUser, updatePost } from "../controllers/post.controller"
 
 const router = Router()
 
@@ -25,5 +25,11 @@ router.get(
   requireRole([Role.ADMIN, Role.USER]),
   getMyPost
 )
+
+router.get("/user/:userId", authenticate, getPostsByUser);
+
+router.put("/update/:postId", authenticate, upload.single("image"), updatePost);
+
+router.delete("/delete/:id", authenticate, deletePost);
 
 export default router

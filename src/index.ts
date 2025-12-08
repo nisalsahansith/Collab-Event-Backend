@@ -45,7 +45,7 @@ app.get("/", (req, res) => {
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/post", postRouter);
 app.use("/api/v1/messages", messageRoutes);
-app.use("/api/users", userRoutes);
+app.use("/api/v1/users", userRoutes);
 
 // Socket.IO for real-time chat
 io.on("connection", (socket) => {
