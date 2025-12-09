@@ -63,7 +63,7 @@ export const getAllPost = async (req: Request, res: Response) => {
     const skip = (page - 1) * limit
 
     const posts = await Post.find()
-      .populate("owner", "name email") // related model data
+      .populate("owner", "name email imageURL") // related model data
       .sort({ createdAt: -1 }) // change order
       .skip(skip) // ignore data for pagination
       .limit(limit) // data cound currently need
@@ -214,5 +214,40 @@ export const deletePost = async (req: AUthRequest, res: Response) => {
   } catch (err: any) {
     console.error(err);
     return res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// post.controller.ts
+export const toggleLikePost = async (req: AUthRequest, res: Response) => {
+  try {
+    const postId = req.params.id;
+    const userId = req.user!.sub; // ✅ from auth middleware
+
+    const post = await Post.findById(postId);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+
+    const alreadyLiked = post.likes.some(
+      (id) => id.toString() === userId.toString()
+    );
+
+    if (alreadyLiked) {
+      // UNLIKE
+      post.likes = post.likes.filter(
+        (id) => id.toString() !== userId.toString()
+      );
+    } else {
+      // LIKE
+      post.likes.push(userId);
+    }
+
+    await post.save();
+
+    return res.json({
+      likesCount: post.likes.length,
+      liked: !alreadyLiked,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Like failed" });
   }
 };

@@ -8,6 +8,7 @@ export interface IPost extends Document {
   tags?: string[]
   createdAt?: Date
   updatedAt?: Date
+  likes: mongoose.Types.ObjectId[];
 }
 
 const PostSchema = new Schema<IPost>(
@@ -15,7 +16,8 @@ const PostSchema = new Schema<IPost>(
     description: { type: String, required: true },
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
     imageURL: String,
-    tags: [String]
+    tags: [String],
+    likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
   },
   {
     timestamps: true

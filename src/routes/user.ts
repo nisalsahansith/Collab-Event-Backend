@@ -4,9 +4,11 @@
 //   try {
 //     const myId = (req as any).user.sub;
 
-import { getMyProfile } from "../controllers/auth.controller";
+import { changePassword, getMyProfile } from "../controllers/auth.controller";
 import router from "./auth";
 import { authenticate } from "../middleware/auth";
+import { upload } from "../middleware/upload";
+import { updateProfile } from "../controllers/user.controller";
 
 //     const users = await User.find({
 //       _id: { $ne: myId },
@@ -20,6 +22,16 @@ import { authenticate } from "../middleware/auth";
 // });
 
 router.get("/me", authenticate, getMyProfile);
+router.put(
+  "/update-profile",
+  authenticate,
+  upload.single("image"),
+  updateProfile
+);
 
-
+router.put(
+  "/change-password",
+  authenticate,
+  changePassword
+);
 export default router;

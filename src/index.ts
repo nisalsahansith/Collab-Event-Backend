@@ -10,6 +10,7 @@ import authRouter from "./routes/auth";
 import postRouter from "./routes/post";
 import messageRoutes from "./routes/message";
 import userRoutes from "./routes/user";
+import commentRoutes from "./routes/comment";
 
 dotenv.config();
 
@@ -46,6 +47,8 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/post", postRouter);
 app.use("/api/v1/messages", messageRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/comments", commentRoutes);
+
 
 // Socket.IO for real-time chat
 io.on("connection", (socket) => {
