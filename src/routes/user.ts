@@ -8,7 +8,7 @@ import { changePassword, getMyProfile } from "../controllers/auth.controller";
 import router from "./auth";
 import { authenticate } from "../middleware/auth";
 import { upload } from "../middleware/upload";
-import { updateProfile } from "../controllers/user.controller";
+import { getUserById, updateProfile } from "../controllers/user.controller";
 
 //     const users = await User.find({
 //       _id: { $ne: myId },
@@ -34,4 +34,6 @@ router.put(
   authenticate,
   changePassword
 );
+
+router.get("/:id", getUserById);
 export default router;

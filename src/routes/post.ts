@@ -4,6 +4,7 @@ import { requireRole } from "../middleware/role"
 import { Role } from "../models/user.model"
 import { upload } from "../middleware/upload"
 import { createPost, deletePost, getAllPost, getMyPost, getPostsByUser, toggleLikePost, updatePost } from "../controllers/post.controller"
+import { generateDescription, generateTags, generateImage } from "../controllers/ai.controller"
 
 const router = Router()
 
@@ -33,5 +34,10 @@ router.put("/update/:postId", authenticate, upload.single("image"), updatePost);
 router.delete("/delete/:id", authenticate, deletePost);
 
 router.put("/like/:id", authenticate, toggleLikePost);
+
+router.post("/ai/description", generateDescription);
+router.post("/ai/tags", generateTags);
+router.post("/ai/image", generateImage);
+
 
 export default router
