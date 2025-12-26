@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import http from "http";
 import { Server } from "socket.io";
+import streamifier from "streamifier";
 import Message from "./models/message.model";
 
 import authRouter from "./routes/auth";
@@ -11,6 +12,9 @@ import postRouter from "./routes/post";
 import messageRoutes from "./routes/message";
 import userRoutes from "./routes/user";
 import commentRoutes from "./routes/comment";
+import createMessageRoutes from "./routes/message.js";
+import cloudinary from "./config/cloudinary";
+import { upload } from "./middleware/upload";
 
 dotenv.config();
 
@@ -42,10 +46,13 @@ app.get("/", (req, res) => {
   res.send("Backend running...");
 });
 
+app.use(express.json({ limit: "10mb" })); 
+app.set("io", io);
 // API Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/post", postRouter);
-app.use("/api/v1/messages", messageRoutes);
+// app.use("/api/v1/messages", messageRoutes);
+app.use("/api/v1/messages", messageRoutes); // pass io
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/comments", commentRoutes);
 
@@ -54,53 +61,69 @@ app.use("/api/v1/comments", commentRoutes);
 io.on("connection", (socket) => {
   console.log("A user connected:", socket.id);
 
-  socket.on("joinRoom", (userId) => {
+  // Join user room
+  socket.on("joinRoom", (userId: string) => {
     socket.join(userId);
     console.log(`User joined room: ${userId}`);
   });
 
+  // Send text or image message
   socket.on("sendMessage", async (data) => {
     try {
-      // Validate IDs first
-      console.log(data.senderId,data.receiverId)
-      if (!mongoose.Types.ObjectId.isValid(data.senderId) || !mongoose.Types.ObjectId.isValid(data.receiverId)) {
-        console.error("Invalid sender or receiver ID");
-        return;
+      let imageUrl: string | null = null;
+
+      // Handle Base64 file upload
+      if (data.fileBase64) {
+        const base64Data = data.fileBase64.split(";base64,").pop();
+        const buffer = Buffer.from(base64Data!, "base64");
+
+        imageUrl = await new Promise<string | null>((resolve, reject) => {
+          const uploadStream = cloudinary.uploader.upload_stream(
+            { folder: "chat_images" },
+            (err, result) =>
+              err ? reject(err) : resolve(result?.secure_url || null)
+          );
+          streamifier.createReadStream(buffer).pipe(uploadStream);
+        });
       }
 
-      const newMessage = new Message({
-        sender: new mongoose.Types.ObjectId(data.senderId),
-        receiver: new mongoose.Types.ObjectId(data.receiverId),
-        text: data.text,
-      });
+      // Save Message
+      const messageData: any = {
+        sender: data.senderId,
+        receiver: data.receiverId,
+        text: data.text || "",
+      };
+      
+      if (imageUrl) {
+        messageData.image = imageUrl;
+      }
+      
+      const newMessage = await Message.create(messageData);
 
-      await newMessage.save();
-
-      // Emit to both sender and receiver rooms
-      io.to(data.receiverId).emit("receiveMessage", newMessage);
+      // Emit to sender & receiver
       // io.to(data.senderId).emit("receiveMessage", newMessage);
+      io.to(data.receiverId).emit("receiveMessage", newMessage);
 
-      console.log("Message saved and emitted:", newMessage);
-    } catch (err) {
-      console.error("Failed to save message:", err);
+    } catch (e) {
+      console.error("Chat Error:", e);
     }
-  })
-  socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
   });
-});
 
-// Connect to MongoDB
-mongoose
-  .connect(MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected");
-    // Start server after DB connection
-    server.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+  socket.on("disconnect", () => console.log("User disconnected:", socket.id));
+});
+  
+  
+  // Connect to MongoDB
+  mongoose
+    .connect(MONGO_URI)
+    .then(() => {
+      console.log("MongoDB connected");
+      // Start server after DB connection
+      server.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("DB connection error:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("DB connection error:", err);
-    process.exit(1);
-  });

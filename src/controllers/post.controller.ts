@@ -170,7 +170,7 @@ export const updatePost = async (req: AUthRequest, res: Response) => {
           resolve(result);
         }
       );
-      upload_stream.end(req.file.buffer);
+      upload_stream.end(req.file!.buffer);
     });
     post.imageURL = result.secure_url;
   }
