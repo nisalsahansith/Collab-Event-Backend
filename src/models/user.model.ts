@@ -8,11 +8,14 @@ export enum Role {
 
 export interface IUSER extends Document {
   _id: mongoose.Types.ObjectId
-  name?: string
+  name: string
   email: string
   password: string
   imageURL?: string
   roles: Role[]
+
+  resetOtp?: string | null
+  resetOtpExpire?: Date | null
 }
 
 const userSchema = new Schema<IUSER>({
@@ -21,6 +24,9 @@ const userSchema = new Schema<IUSER>({
   password: { type: String, required: true },
   imageURL: String,
   roles: { type: [String], enum: Object.values(Role), default: [Role.USER] },
+
+  resetOtp: { type: String, default: null },
+  resetOtpExpire: { type: Date, default: null },
 })
 
 export const User = mongoose.model<IUSER>("User", userSchema)

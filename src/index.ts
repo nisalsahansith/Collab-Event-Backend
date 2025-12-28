@@ -12,6 +12,7 @@ import postRouter from "./routes/post";
 import messageRoutes from "./routes/message";
 import userRoutes from "./routes/user";
 import commentRoutes from "./routes/comment";
+import reportRoutes from "./routes/report.routes";
 import createMessageRoutes from "./routes/message.js";
 import cloudinary from "./config/cloudinary";
 import { upload } from "./middleware/upload";
@@ -55,6 +56,7 @@ app.use("/api/v1/post", postRouter);
 app.use("/api/v1/messages", messageRoutes); // pass io
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/comments", commentRoutes);
+app.use("/api/v1/reports", reportRoutes);
 
 
 // Socket.IO for real-time chat
