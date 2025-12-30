@@ -32,3 +32,10 @@ export const authenticate = (
     })
   }
 }
+
+export const adminOnly = (req: AUthRequest, res: Response, next: NextFunction) => {
+  if (!req.user || req.user.roles[0] !== "ADMIN") {
+    return res.status(403).json({ message: "Access denied. Admin only" });
+  }
+  next();
+};

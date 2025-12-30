@@ -16,6 +16,7 @@ import reportRoutes from "./routes/report.routes";
 import createMessageRoutes from "./routes/message.js";
 import cloudinary from "./config/cloudinary";
 import { upload } from "./middleware/upload";
+import adminRoutes from "./routes/admin.routes";
 
 dotenv.config();
 
@@ -57,7 +58,7 @@ app.use("/api/v1/messages", messageRoutes); // pass io
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/comments", commentRoutes);
 app.use("/api/v1/reports", reportRoutes);
-
+app.use("/api/v1/admin", adminRoutes);
 
 // Socket.IO for real-time chat
 io.on("connection", (socket) => {
