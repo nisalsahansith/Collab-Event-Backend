@@ -61,7 +61,8 @@ export const login = async (req: Request, res: Response) => {
       data: {
         email: existingUser.email,
         roles: existingUser.roles,
-        id:existingUser._id,
+        id: existingUser._id,
+        status: existingUser.status,
         accessToken,
         refreshToken
       }
@@ -115,9 +116,9 @@ export const getMyProfile = async (req: AUthRequest, res: Response) => {
     })
   }
 
-  const { imageURL, name, email, roles, _id } = user as IUSER
+  const { imageURL, name, email, roles, _id, status } = user as IUSER
 
-  res.status(200).json({ message: "ok", data: { id: _id, name, email, image: imageURL, roles } })
+  res.status(200).json({ message: "ok", data: { id: _id, name, email, image: imageURL, roles, status } })
 }
 
 export const refreshToken = async (req: Request, res: Response) => {

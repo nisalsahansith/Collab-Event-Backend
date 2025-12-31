@@ -13,7 +13,8 @@ export interface IUSER extends Document {
   password: string
   imageURL?: string
   roles: Role[]
-
+  status: string
+  
   resetOtp?: string | null
   resetOtpExpire?: Date | null
 }
@@ -24,7 +25,11 @@ const userSchema = new Schema<IUSER>({
   password: { type: String, required: true },
   imageURL: String,
   roles: { type: [String], enum: Object.values(Role), default: [Role.USER] },
-
+  status: { 
+    type: String, 
+    enum: ["active", "banned"], 
+    default: "active" 
+  },
   resetOtp: { type: String, default: null },
   resetOtpExpire: { type: Date, default: null },
 })
