@@ -52,7 +52,7 @@ export const deleteUser = async (req: Request, res: Response) => {
     }
 
     // Optional: prevent deleting admins if needed
-    if (user.roles.includes("ADMIN")) {
+    if (user.roles.includes(Role.ADMIN)) {
       return res.status(403).json({ message: "Cannot delete an admin user" });
     }
 

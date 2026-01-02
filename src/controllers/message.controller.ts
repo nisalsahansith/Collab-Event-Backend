@@ -6,6 +6,7 @@ import cloudinary from "../config/cloudinary";
 import { User } from "../models/user.model";
 
 type PopulatedUser = {
+  imageURL: any;
   _id: mongoose.Types.ObjectId;
   name: string;
   image?: string;
@@ -27,7 +28,7 @@ export const getChatUsers = async (req: AUthRequest, res: Response) => {
       $or: [{ sender: userId }, { receiver: userId }],
     })
       .sort({ createdAt: -1 })
-      .populate("sender receiver", "name image");
+      .populate("sender receiver", "name imageURL");
 
     const usersMap = new Map<string, any>();
 
@@ -44,7 +45,7 @@ export const getChatUsers = async (req: AUthRequest, res: Response) => {
         usersMap.set(otherUser._id.toString(), {
           _id: otherUser._id,
           name: otherUser.name,
-          image: otherUser.image,
+          image: otherUser.imageURL,
           lastMessage: msg.text,
         });
       }
