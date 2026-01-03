@@ -13,7 +13,7 @@ import messageRoutes from "./routes/message";
 import userRoutes from "./routes/user";
 import commentRoutes from "./routes/comment";
 import reportRoutes from "./routes/report.routes";
-import createMessageRoutes from "./routes/message.js";
+// import createMessageRoutes from "./routes/message.js"; // Duplicated import removed
 import cloudinary from "./config/cloudinary";
 import { upload } from "./middleware/upload";
 import adminRoutes from "./routes/admin.routes";
@@ -25,28 +25,32 @@ const MONGO_URI = process.env.MONGO_URI as string;
 
 const app = express();
 const server = http.createServer(app);
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://collab-event.vercel.app"
+];
+
 const io = new Server(server, {
   cors: {
-    origin: [
-      "http://localhost:5173",
-      "https://collab-event.vercel.app"],
+    origin: allowedOrigins,
     credentials: true,
+    methods: ["GET", "POST"]
   },
 });
 
-
-// Middleware
 app.use(express.json());
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://collab-event.vercel.app"],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
+app.options("*", cors());
 
 // Test route
 app.get("/", (req, res) => {
@@ -55,11 +59,11 @@ app.get("/", (req, res) => {
 
 app.use(express.json({ limit: "10mb" })); 
 app.set("io", io);
+
 // API Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/post", postRouter);
-// app.use("/api/v1/messages", messageRoutes);
-app.use("/api/v1/messages", messageRoutes); // pass io
+app.use("/api/v1/messages", messageRoutes); 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/comments", commentRoutes);
 app.use("/api/v1/reports", reportRoutes);
@@ -120,20 +124,23 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => console.log("User disconnected:", socket.id));
 });
   
-  
-  // Connect to MongoDB
-  mongoose
-    .connect(MONGO_URI)
-    .then(() => {
-      console.log("MongoDB connected");
-      // Start server after DB connection
-      server.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-      });
-    })
-    .catch((err) => {
-      console.error("DB connection error:", err);
-      process.exit(1);
-    });
+// Connect to MongoDB
+mongoose
+  .connect(MONGO_URI)
+  .then(() => {
+    console.log("MongoDB connected");
+    // Start server after DB connection
+    // Note: On Vercel, this server.listen is often skipped or handled by the platform
+    // but kept here for local dev compatibility.
+    if (process.env.NODE_ENV !== 'production') {
+        server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    }
+  })
+  .catch((err) => {
+    console.error("DB connection error:", err);
+    process.exit(1);
+  });
 
 export default app;
